@@ -9,6 +9,7 @@ import {
   Star,
   RefreshCw,
   ArrowRight,
+  ArrowLeft,
   Truck,
   CheckCircle2,
   Package,
@@ -328,8 +329,25 @@ function MarketEmbeddedPage() {
     });
   }, [selectedCategory, searchQuery]);
 
-  // Abre a loja oficial completa da Rock Encantech
+  // Alterna para o modo de exibição embutido da Loja Oficial Completa da Rock Encantech
   const handleOpenFullStore = async () => {
+    setViewMode("web");
+    setIsIframeLoading(true);
+    if (!storeUrl) {
+      setIsConnectingStore(true);
+      try {
+        const url = await getMkplaceStoreUrl(activeUser.id);
+        setStoreUrl(url);
+      } catch (err) {
+        console.warn("[Market] Erro ao carregar URL da loja:", err);
+      } finally {
+        setIsConnectingStore(false);
+      }
+    }
+  };
+
+  // Abre a loja no navegador externo (Safari / Chrome) quando expressamente solicitado pelo usuário
+  const handleOpenExternal = async () => {
     if (isConnectingStore) return;
     setIsConnectingStore(true);
     try {
@@ -337,7 +355,7 @@ function MarketEmbeddedPage() {
         userId: activeUser.id,
       });
     } finally {
-      setTimeout(() => setIsConnectingStore(false), 2500);
+      setTimeout(() => setIsConnectingStore(false), 2000);
     }
   };
 
@@ -397,45 +415,53 @@ function MarketEmbeddedPage() {
             </div>
           </div>
 
-          {/* Lado Direito: Ações Rápidas - Meus Pedidos e Loja Completa */}
+          {/* Lado Direito: Alternador de Modo Destaques / Loja Completa & Ações */}
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={handleOpenOrders}
-              disabled={isConnectingOrders}
-              className="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-60 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm border border-zinc-700/60 cursor-pointer"
-              title="Acompanhar meus pedidos e entregas na Loja Oficial"
-            >
-              {isConnectingOrders ? (
-                <RefreshCw className="size-3.5 animate-spin text-lime-400" />
-              ) : (
-                <Package className="size-3.5 text-lime-400" />
-              )}
-              <span className="hidden sm:inline">Meus Pedidos</span>
-              <span className="sm:hidden">Pedidos</span>
-              <ExternalLink className="size-3 text-zinc-400" />
-            </button>
+            <div className="bg-zinc-800 p-0.5 rounded-xl flex items-center border border-zinc-700/60">
+              <button
+                type="button"
+                onClick={() => setViewMode("native")}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                  viewMode === "native"
+                    ? "bg-purple-600 text-white shadow-xs"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+                title="Catálogo curado com produtos esportivos em destaque"
+              >
+                <Sparkles className="size-3 text-lime-400" />
+                <span>Destaques</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleOpenFullStore}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-black transition cursor-pointer flex items-center gap-1 ${
+                  viewMode === "web"
+                    ? "bg-[#C8F135] text-zinc-950 shadow-xs"
+                    : "text-zinc-400 hover:text-white"
+                }`}
+                title="Acessar Loja Oficial Completa Rock Encantech integrada"
+              >
+                <ShoppingBag className="size-3" />
+                <span>Loja Completa</span>
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={handleOpenFullStore}
-              disabled={isConnectingStore}
-              className="px-3 py-1.5 rounded-xl bg-[#C8F135] hover:bg-[#b8e025] disabled:opacity-60 text-zinc-950 font-black text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm cursor-pointer"
-              title="Acessar Loja Oficial Completa Rock Encantech com SSO"
-            >
-              {isConnectingStore ? (
-                <>
-                  <RefreshCw className="size-3.5 animate-spin" />
-                  <span>Conectando...</span>
-                </>
-              ) : (
-                <>
-                  <ShoppingBag className="size-3.5" />
-                  <span>Loja Completa</span>
-                  <ExternalLink className="size-3" />
-                </>
-              )}
-            </button>
+            {viewMode === "native" && (
+              <button
+                type="button"
+                onClick={handleOpenOrders}
+                disabled={isConnectingOrders}
+                className="px-2.5 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 disabled:opacity-60 text-zinc-200 font-bold text-xs flex items-center gap-1.5 transition active:scale-95 shadow-sm border border-zinc-700/60 cursor-pointer"
+                title="Acompanhar meus pedidos e entregas na Loja Oficial"
+              >
+                {isConnectingOrders ? (
+                  <RefreshCw className="size-3.5 animate-spin text-lime-400" />
+                ) : (
+                  <Package className="size-3.5 text-lime-400" />
+                )}
+                <span className="hidden sm:inline">Pedidos</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -493,12 +519,12 @@ function MarketEmbeddedPage() {
                 {isConnectingStore ? (
                   <>
                     <RefreshCw className="size-3.5 animate-spin" />
-                    <span>Conectando à Loja...</span>
+                    <span>Conectando...</span>
                   </>
                 ) : (
                   <>
                     <span>Acessar Loja Completa</span>
-                    <ExternalLink className="size-3.5" />
+                    <ShoppingBag className="size-3.5" />
                   </>
                 )}
               </button>
@@ -613,47 +639,95 @@ function MarketEmbeddedPage() {
           )}
         </div>
       ) : (
-        /* MODO LOJA INTEGRADA VIA IFRAME COM FALLBACK AUTOMÁTICO */
-        <div className="relative w-full h-[calc(100dvh-180px)]">
-          {isIframeLoading && (
-            <div className="absolute inset-0 bg-zinc-950/90 z-20 flex flex-col items-center justify-center space-y-3 p-6 text-center">
-              <RefreshCw className="size-8 text-purple-500 animate-spin" />
-              <p className="text-xs text-zinc-300 font-bold">Conectando à Loja Oficial Rock Encantech...</p>
-            </div>
-          )}
+        /* MODO LOJA INTEGRADA VIA IFRAME COM CONTROLES E FALLBACK AUTOMÁTICO */
+        <div className="space-y-2 px-2 pt-2">
+          {/* Barra de Controle da Loja Integrada */}
+          <div className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs shadow-md">
+            <button
+              type="button"
+              onClick={() => setViewMode("native")}
+              className="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold flex items-center gap-1.5 transition active:scale-95 cursor-pointer"
+              title="Voltar ao catálogo curado de produtos em destaque"
+            >
+              <ArrowLeft className="size-3.5 text-lime-400" />
+              <span>Voltar aos Destaques</span>
+            </button>
 
-          {storeUrl ? (
-            <iframe
-              ref={iframeRef}
-              src={storeUrl}
-              title="Loja Integrada Netfits"
-              className="w-full h-full border-0 bg-white"
-              allow="clipboard-write; payment; geolocation; camera"
-              onLoad={() => setIsIframeLoading(false)}
-              onError={() => {
-                toast.info("Exibindo Catálogo Oficial Netfits.");
-                setViewMode("native");
-                setIsIframeLoading(false);
-              }}
-            />
-          ) : (
-            <div className="h-full flex flex-col items-center justify-center p-6 text-center space-y-4">
-              <ShoppingBag className="size-10 text-purple-400" />
-              <div className="space-y-1">
-                <h3 className="text-sm font-bold text-white">Catálogo Nativo Pronto</h3>
-                <p className="text-xs text-zinc-400 max-w-xs">
-                  Acesse nosso catálogo completo com garantia de cashback em pontos nfs.
-                </p>
-              </div>
+            <span className="text-[11px] text-zinc-400 truncate hidden sm:inline">
+              Loja Oficial &bull; <strong className="text-lime-400">4 nfs por R$ 1,00</strong>
+            </span>
+
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={() => setViewMode("native")}
-                className="px-4 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs"
+                onClick={() => {
+                  setIsIframeLoading(true);
+                  setReloadKey((prev) => prev + 1);
+                }}
+                disabled={isIframeLoading}
+                className="p-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition cursor-pointer"
+                title="Recarregar loja"
+                aria-label="Recarregar loja"
               >
-                Voltar para o Catálogo Nativo
+                <RefreshCw className={`size-3.5 ${isIframeLoading ? "animate-spin text-lime-400" : ""}`} />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleOpenExternal}
+                disabled={isConnectingStore}
+                className="px-2.5 py-1.5 rounded-lg bg-purple-600/30 hover:bg-purple-600/50 text-purple-200 border border-purple-500/40 font-bold flex items-center gap-1 transition active:scale-95 cursor-pointer"
+                title="Abrir no navegador externo (Safari / Chrome)"
+              >
+                <span className="text-[11px]">Navegador</span>
+                <ExternalLink className="size-3" />
               </button>
             </div>
-          )}
+          </div>
+
+          {/* Container do Iframe Embutido */}
+          <div className="relative w-full h-[calc(100dvh-14rem)] rounded-2xl overflow-hidden border border-zinc-800 shadow-xl bg-white">
+            {isIframeLoading && (
+              <div className="absolute inset-0 bg-zinc-950/90 z-20 flex flex-col items-center justify-center space-y-3 p-6 text-center">
+                <RefreshCw className="size-8 text-lime-400 animate-spin" />
+                <p className="text-xs text-zinc-200 font-bold">Conectando à Loja Oficial Rock Encantech...</p>
+                <p className="text-[11px] text-zinc-400">Sincronizando saldo e sessão com segurança.</p>
+              </div>
+            )}
+
+            {storeUrl ? (
+              <iframe
+                ref={iframeRef}
+                src={storeUrl}
+                title="Loja Integrada Netfits — Rock Encantech"
+                className="w-full h-full border-0 bg-white"
+                allow="clipboard-write; payment; geolocation; camera"
+                onLoad={() => setIsIframeLoading(false)}
+                onError={() => {
+                  toast.info("Exibindo Catálogo em Destaque Netfits.");
+                  setViewMode("native");
+                  setIsIframeLoading(false);
+                }}
+              />
+            ) : (
+              <div className="h-full flex flex-col items-center justify-center p-6 text-center space-y-4 bg-zinc-950">
+                <ShoppingBag className="size-10 text-purple-400" />
+                <div className="space-y-1">
+                  <h3 className="text-sm font-bold text-white">Catálogo em Destaque Pronto</h3>
+                  <p className="text-xs text-zinc-400 max-w-xs">
+                    Acesse nosso catálogo selecionado com garantia de cashback em pontos nfs.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setViewMode("native")}
+                  className="px-4 py-2.5 rounded-xl bg-purple-600 text-white font-bold text-xs cursor-pointer"
+                >
+                  Voltar para os Destaques
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
