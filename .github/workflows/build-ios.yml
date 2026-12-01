@@ -54,8 +54,8 @@ jobs:
           npm install --include=dev
           node scripts/patch-ios-spm.cjs
 
-      - name: Build Web Production Bundle
-        run: npm run build:prod
+      - name: Build Mobile Local SPA Bundle (dist-mobile)
+        run: npm run build:mobile
 
       - name: Sync Capacitor iOS
         run: |
