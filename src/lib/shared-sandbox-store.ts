@@ -63,7 +63,7 @@ export interface SandboxTransaction {
   userName: string;
   amount: number; // positive for gain, negative for spent
   description: string;
-  category: "welcome" | "referral" | "like" | "share" | "shop" | "workout" | "associado_bonus" | "view" | "click" | "post" | "badge" | "feed" | "shop_refund" | "quiz" | "read" | "video";
+  category: "welcome" | "referral" | "like" | "share" | "shop" | "workout" | "associado_bonus" | "view" | "click" | "post" | "badge" | "feed" | "shop_refund" | "quiz" | "read" | "video" | "campaign";
   timestamp: string;
   orderRef?: string;
   metadata?: any;
@@ -348,7 +348,7 @@ const INITIAL_USERS: SandboxUser[] = [
     "state": "São Paulo",
     "shortState": "SP",
     "zipcode": "06542195",
-    "nfsBalance": 1221,
+    "nfsBalance": 4445,
     "userCategory": "atleta",
     "referralCode": "FORMIGARI-NFS",
     "registeredAt": "2026-10-06T00:00:00Z",
@@ -539,7 +539,7 @@ const INITIAL_USERS: SandboxUser[] = [
     "city": "São Paulo",
     "state": "São Paulo",
     "zipcode": "01421-004",
-    "nfsBalance": 80,
+    "nfsBalance": 10090,
     "userCategory": "atleta",
     "type": "athlete",
     "referralCode": "NET-8584",
@@ -635,6 +635,34 @@ const INITIAL_USERS: SandboxUser[] = [
 const INITIAL_PARTNERS: SandboxPartner[] = [];
 
 const INITIAL_TRANSACTIONS: SandboxTransaction[] = [
+  {
+    "id": "tx-mkp-earn-YWQ1814127360",
+    "userId": "usr_carlos_formigari",
+    "userName": "Carlos Rodrigo Formigari",
+    "amount": 3199,
+    "description": "✨ Cashback compra Mkplace Pedido #YWQ1814127360",
+    "category": "shop",
+    "orderRef": "YWQ1814127360",
+    "timestamp": "2026-11-18T14:12:47.790Z"
+  },
+  {
+    "id": "tx-quiz-usr_carlos_formigari-habitos-longevidade",
+    "userId": "usr_carlos_formigari",
+    "userName": "Carlos Rodrigo Formigari",
+    "amount": 25,
+    "description": "Desafios Quizzes Diários & Conquistas Recentes (Habitos & Longevidade)",
+    "category": "quiz",
+    "timestamp": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "tx-promo-mkt-luisa-video-10000",
+    "userId": "user-1793578988883",
+    "userName": "Luisa Ferreira Formigari",
+    "amount": 10000,
+    "description": "Bonificação Promocional Marketing: Produção Audiovisual Shop & Descontos (Luisa Formigari)",
+    "category": "campaign",
+    "timestamp": "2026-11-27T14:47:00.000Z"
+  },
   {
     "id": "tx-1794668582180-welcome",
     "userId": "user-1794668582179",
@@ -855,33 +883,7 @@ const INITIAL_TRANSACTIONS: SandboxTransaction[] = [
     "category": "shop",
     "timestamp": "2026-11-07T17:37:59.111Z"
   },
-  {
-    "id": "tx-1794056068710-908",
-    "userId": "user-1793578988883",
-    "userName": "Luisa Ferreira Formigari",
-    "amount": 5,
-    "description": "Quiz Diário: Cadastro 100% Completo: Segurança LGPD e +50 netfits Imediatos (Time Netfits)",
-    "category": "feed",
-    "timestamp": "2026-11-07T12:54:28.710Z"
-  },
-  {
-    "id": "tx-1794055590993-243",
-    "userId": "user-1793578988883",
-    "userName": "Luisa Ferreira Formigari",
-    "amount": 5,
-    "description": "Quiz Diário: Hidratação Inteligente: Eletrólitos e o Risco Real da Hiponatremia (Dra. Isabella Formigari)",
-    "category": "feed",
-    "timestamp": "2026-11-07T12:46:30.993Z"
-  },
-  {
-    "id": "tx-1794055125395-8",
-    "userId": "user-1793578988883",
-    "userName": "Luisa Ferreira Formigari",
-    "amount": 5,
-    "description": "Quiz Diário: Consistência sem Burnout: A Ciência da Frequência Sustentável (Time Netfits)",
-    "category": "feed",
-    "timestamp": "2026-11-07T12:38:45.395Z"
-  },
+
   {
     "id": "tx-1794018495670-welcome",
     "userId": "user-1794018495670",
@@ -2193,6 +2195,11 @@ class HomologationSandboxStore {
               if (!t || !t.id) continue;
               if (txMap.has(t.id)) continue; // Já incluído pela nuvem
 
+              // Red Team Auto-Heal: Estornos de marketplace não confirmados pelo D1 são fantasmas e devem ser expurgados
+              if (t.id.startsWith("tx-mkp-refund-") || t.id.startsWith("tx-mkp-spend-")) {
+                continue;
+              }
+
               // Red Team Auto-Heal: Detecta se 't' é um rascunho local órfão de uma transação confirmada do D1
               const isLocalDraft =
                 t.id.startsWith("tx-") &&
@@ -2271,12 +2278,11 @@ class HomologationSandboxStore {
               tx.amount !== 1080 &&
               !tx.description?.includes("1080") &&
               !(
-                tx.userId !== "usr_apple_review" &&
-                (tx.id.startsWith("tx-club-sub-") ||
-                  tx.id.startsWith("tx-club-cancel-") ||
-                  tx.description?.includes("Assinatura Clube Netfits: Mensalidade") ||
-                  tx.description?.includes("Ativação/Renovação Clube Netfits") ||
-                  tx.description?.includes("Treino Validado via Garmin: undefined"))
+                tx.id.startsWith("tx-club-sub-") ||
+                tx.id.startsWith("tx-club-cancel-") ||
+                tx.description?.includes("Assinatura Clube Netfits: Mensalidade") ||
+                tx.description?.includes("Ativação/Renovação Clube Netfits") ||
+                tx.description?.includes("Treino Validado via Garmin: undefined")
               )
             ) {
               txMap.set(tx.id, tx);
@@ -2555,12 +2561,11 @@ class HomologationSandboxStore {
           }
           // Purgar de forma definitiva transações de testes do Clube Netfits e treinos de estresse de homologação
           if (
-            tx.userId !== "usr_apple_review" &&
-            (tx.id?.startsWith("tx-club-sub-") ||
-              tx.id?.startsWith("tx-club-cancel-") ||
-              tx.description?.includes("Assinatura Clube Netfits: Mensalidade") ||
-              tx.description?.includes("Ativação/Renovação Clube Netfits") ||
-              tx.description?.includes("Treino Validado via Garmin: undefined"))
+            tx.id?.startsWith("tx-club-sub-") ||
+            tx.id?.startsWith("tx-club-cancel-") ||
+            tx.description?.includes("Assinatura Clube Netfits: Mensalidade") ||
+            tx.description?.includes("Ativação/Renovação Clube Netfits") ||
+            tx.description?.includes("Treino Validado via Garmin: undefined")
           ) {
             return false;
           }
@@ -3041,6 +3046,12 @@ class HomologationSandboxStore {
       targetUser.nfsBalance = (targetUser.nfsBalance || 0) + data.amount;
     }
     this.saveToStorage();
+
+    // Sincronização Imediata e Obrigatória com Cloudflare D1 (Zero-Client-Authority)
+    if (typeof window !== "undefined") {
+      this.syncToCloud(targetUser).catch(() => {});
+    }
+
     return newTx;
   }
 
@@ -3053,6 +3064,12 @@ class HomologationSandboxStore {
         targetUser.nfsBalance = Math.max(0, (targetUser.nfsBalance || 0) - removed.amount);
       }
       this.saveToStorage();
+
+      // Sincronização Imediata e Obrigatória com Cloudflare D1 (Zero-Client-Authority)
+      if (typeof window !== "undefined") {
+        this.syncToCloud(targetUser).catch(() => {});
+      }
+
       return true;
     }
     return false;

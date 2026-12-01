@@ -31,7 +31,8 @@ function RootIndexRoute() {
     // No navegador Web (www.netfits.com.br), o visitante DEVE SEMPRE permanecer na Homepage Institucional!
     const isNativeOrAppMode =
       nativeBridge.isNativePlatform() ||
-      (typeof window !== "undefined" && window.location.search.includes("app=true"));
+      (typeof window !== "undefined" &&
+        ((window as any).__NETFITS_MOBILE_SPA__ === true || window.location.search.includes("app=true")));
 
     if (isNativeOrAppMode) {
       if (sharedSandboxStore.hasActiveSession()) {

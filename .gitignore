@@ -3,6 +3,7 @@ node_modules
 # Web assets for Capacitor native shell
 dist/*
 !dist/index.html
+dist-mobile/
 .cache
 
 # Environment variables & Private Keys

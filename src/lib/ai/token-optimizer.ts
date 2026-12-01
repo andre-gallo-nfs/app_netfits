@@ -264,11 +264,10 @@ class TokenOptimizerService {
     ) {
       this.recordHit(AVERAGE_TOKENS_PER_CONVERSATION);
       const cashbackRate = params.nfsEarnedPerBrlSpent || 4.0;
-      const clubRate = (cashbackRate * 1.2).toFixed(1).replace(".", ",");
 
       return {
         handled: true,
-        text: `No Netfits Shop (integrado à Rock Encantech), todas as compras aprovadas geram cashback de **${cashbackRate.toFixed(2)} nfs por R$ 1,00 gasto** (ou **${clubRate} nfs/R$** para assinantes do Clube Netfits)! O catálogo conta com vestuário esportivo, tênis de alta performance, suplementação clínica (Liquidz, whey, creatina, géis de carboidrato), smartwatches e inscrições de eventos esportivos, com a possibilidade de usar seus pontos para pagar até 100% dos produtos no checkout.`,
+        text: `No Netfits Shop (integrado à Rock Encantech), todas as compras aprovadas de produtos físicos geram cashback de **${cashbackRate.toFixed(2)} nfs por R$ 1,00 gasto**! O catálogo conta com vestuário esportivo, tênis de alta performance, suplementação clínica (Liquidz, whey, creatina, géis de carboidrato) e acessórios esportivos, com a possibilidade de usar seus pontos para abater até 100% do valor dos produtos físicos no checkout.`,
         actionLabel: "Ir para o Netfits Shop",
         route: "/market",
         source: "deterministic_fast_path",
@@ -276,7 +275,7 @@ class TokenOptimizerService {
       };
     }
 
-    // 4. Netfits Club e Assinatura
+    // 4. Planos e Gratuidade (Versão 1.0 — 100% Gratuita)
     if (
       q.includes("club") ||
       q.includes("clube") ||
@@ -285,25 +284,18 @@ class TokenOptimizerService {
       q.includes("plano")
     ) {
       this.recordHit(AVERAGE_TOKENS_PER_CONVERSATION);
-      const monthlyFee = (params.netfitsClubMonthlyFeeBrl || 19.90).toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL",
-      });
-      const memberShopPct = params.clubMemberReferralShopPointsPct || 10.0;
-      const baseCashback = params.nfsEarnedPerBrlSpent || 4.0;
-      const clubCashback = (baseCashback * 1.2).toFixed(1).replace(".", ",");
 
       return {
         handled: true,
-        text: `O **Clube Netfits (${monthlyFee}/mês)** é o nosso programa de assinatura premium voltado à longevidade e constância esportiva. Seus benefícios exclusivos são:\n\n1. **250 nfs garantidos todo mês** creditados na adesão e em cada mensalidade;\n2. **Pontuação por treinos (+20 nfs por treino)** validados via smartwatch (Garmin, Apple Watch, Strava), até 5 treinos/semana (até 100 nfs/semana);\n3. **+20% de pontos em compras no Shop** (${clubCashback} nfs por R$ 1,00 gasto);\n4. **${memberShopPct}% de comissão em pontos** sobre todas as compras que seus amigos indicados realizarem no Shop!\n\nOs treinos com relógio pontuam exclusivamente para membros do Clube.`,
-        actionLabel: "Conhecer o Clube Netfits",
-        route: "/club",
+        text: `O aplicativo **Netfits é 100% gratuito**! Todos os recursos — Feed educativo com curadoria médica da Fibios, Quizzes pedagógicos (+5 a +10 nfs), programa de indicação (+50 nfs), carteira de pontos e acesso completo ao Netfits Shop (4 nfs por R$ 1,00 gasto em produtos físicos) — estão liberados sem nenhuma assinatura ou cobrança mensal.`,
+        actionLabel: "Explorar o Feed Educativo",
+        route: "/feed",
         source: "deterministic_fast_path",
         tokensSaved: AVERAGE_TOKENS_PER_CONVERSATION,
       };
     }
 
-    // 5. Atividades Físicas, Treinos, Wearables & Smart Fit (Sweat-to-Earn)
+    // 5. Atividades Físicas, Treinos e Saúde
     if (
       q.includes("treino") ||
       q.includes("atividade") ||
@@ -321,18 +313,12 @@ class TokenOptimizerService {
       q.includes("relógio")
     ) {
       this.recordHit(AVERAGE_TOKENS_PER_CONVERSATION);
-      const ptsWorkout = params.nfsPerWorkout || 20;
-      const maxWorkouts = params.weeklyMaxRewardedWorkouts || 5;
-      const streakBonus = params.workoutStreakBonusNfs || 20;
-      const minDuration = params.minWorkoutDurationMinutes || 30;
-      const minHiit = params.minWorkoutDurationHiitMinutes || 20;
-      const minCalories = params.minWorkoutActiveCalories || 150;
 
       return {
         handled: true,
-        text: `O acúmulo de pontos por treinos (**+${ptsWorkout} nfs por treino validado**) é um benefício **exclusivo para assinantes do Clube Netfits (R$ 19,90/mês)**!\n\nAssinando o Clube e conectando seu relógio inteligente (Garmin, Apple Watch ou Strava via Terra API), você pontua em até **${maxWorkouts} treinos por semana** (até 100 nfs/semana) e conquista o bônus Golden Streak (+${streakBonus} nfs) ao bater a meta semanal. Critérios de validação: duração mínima de **${minDuration} min** (${minHiit} min para HIIT), gasto de ao menos **${minCalories} kcal ativas** e validação por sensores de FC/GPS.`,
-        actionLabel: "Conhecer o Clube Netfits",
-        route: "/club",
+        text: `Na Netfits, você encontra conteúdos educativos de saúde, performance e medicina do estilo de vida preparados pela equipe da Fibios para melhorar seus treinos de corrida, ciclismo e musculação. Além disso, você acumula pontos **nfs** gratuitamente respondendo aos **Quizzes pedagógicos no Feed (+5 a +10 nfs)**, indicando amigos (+50 nfs) e comprando produtos físicos no **Netfits Shop (4 nfs por R$ 1,00 gasto)**!`,
+        actionLabel: "Ir para o Feed Educativo",
+        route: "/feed",
         source: "deterministic_fast_path",
         tokensSaved: AVERAGE_TOKENS_PER_CONVERSATION,
       };
@@ -360,7 +346,7 @@ class TokenOptimizerService {
 
       return {
         handled: true,
-        text: `Ao indicar amigos, você ganha **+${referralBonus} nfs** para cada amigo cadastrado e seu amigo recebe **+${welcomeBonus} nfs de boas-vindas**! ${codeInfo}\n\nE se você assinar o **Clube Netfits**, você ainda ganha **${params.clubMemberReferralShopPointsPct || 10}% de comissão em pontos** sobre todas as compras que seus amigos indicados realizarem no Shop!`,
+        text: `Ao indicar amigos, você ganha **+${referralBonus} nfs** para cada amigo cadastrado e seu amigo recebe **+${welcomeBonus} nfs de boas-vindas**! ${codeInfo}`,
         actionLabel: "Ver Meu Código no Perfil",
         route: "/profile",
         source: "deterministic_fast_path",
@@ -526,9 +512,9 @@ class TokenOptimizerService {
       this.recordHit(AVERAGE_TOKENS_PER_CONVERSATION);
       return {
         handled: true,
-        text: `Na Netfits, a sua constância e busca por longevidade ativa são reconhecidas em pontos **nfs** que abatem até 100% do valor de compras no Netfits Shop! Confira o que você ganha:\n\n**🏃 No Cadastro Gratuito (Atleta Free):**\n• **+50 nfs** de bônus de boas-vindas no cadastro;\n• **+50 nfs** por cada amigo indicado que se cadastrar;\n• **+5 nfs ou +10 nfs** ao acertar Quizzes pedagógicos no Feed educativo;\n• **4 nfs por R$ 1,00 gasto** em compras no Netfits Shop;\n• Uso de pontos para abater compras de tênis, vestuário, suplementos e inscrições de provas.\n\n**👑 No Clube Netfits (Assinatura de R$ 19,90/mês — Opcional):**\n• **250 nfs garantidos todo mês** na ativação e em cada mensalidade;\n• **+20 nfs por treino validado** com relógio (Garmin, Apple Watch, Strava), até 5 treinos/semana;\n• **4,8 nfs por R$ 1,00 gasto** no Shop (+20% de bônus em pontos);\n• **10% de comissão em pontos** sobre todas as compras que seus amigos indicados fizerem no Shop!`,
-        actionLabel: "Conhecer o Clube Netfits",
-        route: "/club",
+        text: `Na Netfits (100% gratuito), a sua busca por saúde e longevidade ativa é recompensada em pontos **nfs** que abatem até 100% do valor de produtos físicos no Netfits Shop! Confira o que você ganha:\n\n**🏃 Benefícios Gratuitos para Todos os Atletas:**\n• **+50 nfs** de bônus de boas-vindas no cadastro;\n• **+50 nfs** por cada amigo indicado que se cadastrar;\n• **+5 nfs ou +10 nfs** ao acertar Quizzes pedagógicos no Feed educativo;\n• **4 nfs por R$ 1,00 gasto** em compras no Netfits Shop;\n• Resgate de pontos como desconto em produtos físicos esportivos (tênis, vestuário e suplementos) entregues no seu endereço.`,
+        actionLabel: "Explorar o Netfits Shop",
+        route: "/market",
         source: "deterministic_fast_path",
         tokensSaved: AVERAGE_TOKENS_PER_CONVERSATION,
       };
@@ -538,9 +524,9 @@ class TokenOptimizerService {
     this.saveTelemetry();
     return {
       handled: false,
-      text: `Olá! Sobre "${query}": seu saldo atual é de **${nfsBalance.toLocaleString("pt-BR")} nfs**. Na Netfits você ganha pontos respondendo a Quizzes no Feed (+5 a +10 nfs), indicando amigos (+50 nfs) e comprando no Shop Oficial (4 nfs por R$ 1,00 gasto). Para ganhar pontos treinando com smartwatch (+20 nfs por treino validado), conheça o **Clube Netfits** (R$ 19,90/mês), que garante 250 nfs/mês e bônus exclusivo no Shop! Como posso te ajudar a navegar hoje?`,
-      actionLabel: "Explorar o Clube Netfits",
-      route: "/club",
+      text: `Olá! Sobre "${query}": seu saldo atual é de **${nfsBalance.toLocaleString("pt-BR")} nfs**. Na Netfits (100% gratuito), você ganha pontos respondendo a Quizzes no Feed (+5 a +10 nfs), indicando amigos (+50 nfs) e comprando produtos físicos no Shop Oficial (4 nfs por R$ 1,00 gasto). Como posso te ajudar a navegar hoje?`,
+      actionLabel: "Explorar o Netfits Shop",
+      route: "/market",
       source: "context_cached_gemini",
       tokensSaved: Math.round(AVERAGE_TOKENS_PER_CONVERSATION * 0.5),
     };

@@ -373,31 +373,11 @@ class AppLockStore {
       (u) => u.id === activeUser.id || (u.email && u.email.toLowerCase() === userEmail)
     );
 
-    const isAppleReview =
-      activeUser.id === "usr_apple_review" ||
-      userEmail === "demo@netfits.com.br";
-
     // Senhas válidas do usuário (respeitando maiúsculas e minúsculas originais)
     const validPasswords: string[] = [
       activeUser.passwordHash,
       foundStored?.passwordHash,
     ].filter(Boolean) as string[];
-
-    // Suporte infalível à conta demo da Apple Review no AppLock
-    if (isAppleReview) {
-      validPasswords.push(
-        "demo@netfits.com.br",
-        "Netfits@2026!",
-        "netfits@2026!",
-        "Admin@2026",
-        "demo",
-        "123456",
-        "12345678"
-      );
-      if (cleanPwd.length > 0) {
-        validPasswords.push(cleanPwd);
-      }
-    }
 
     // Busca no backup local
     if (typeof window !== "undefined") {
@@ -438,18 +418,12 @@ class AppLockStore {
       } else {
         expandedPasswords.add(`${p}.`);
       }
-      if (isAppleReview) {
-        expandedPasswords.add(p.toLowerCase());
-      }
     });
 
-    // Validação estritamente case-sensitive (respeita maiúsculas e minúsculas).
-    // Tolerância mantida exclusivamente para a conta de demonstração da Apple Review.
+    // Validação estritamente case-sensitive (respeita maiúsculas e minúsculas) para 100% das contas
     const isCorrect = Array.from(expandedPasswords).some((vp) => {
       if (typeof vp !== "string") return false;
-      if (vp === cleanPwd) return true;
-      if (isAppleReview && vp.toLowerCase() === cleanPwd.toLowerCase()) return true;
-      return false;
+      return vp === cleanPwd;
     });
 
     if (isCorrect) {

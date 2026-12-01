@@ -18,7 +18,7 @@ export const DEFAULT_PRESEEDED_USERS = [
     "city": "Santana de Parnaíba",
     "state": "São Paulo",
     "zipcode": "06542195",
-    "nfsBalance": 1221,
+    "nfsBalance": 4445,
     "userCategory": "atleta",
     "plan": "free",
     "isClubMember": false,
@@ -158,7 +158,7 @@ export const DEFAULT_PRESEEDED_USERS = [
     "city": "São Paulo",
     "state": "São Paulo",
     "zipcode": "01421-004",
-    "nfsBalance": 105,
+    "nfsBalance": 10090,
     "userCategory": "atleta",
     "plan": "free",
     "isClubMember": false,
@@ -469,6 +469,34 @@ export const DEFAULT_PRESEEDED_USERS = [
 
 export const DEFAULT_PRESEEDED_TRANSACTIONS = [
   {
+    "id": "tx-mkp-earn-YWQ1814127360",
+    "userId": "usr_carlos_formigari",
+    "userName": "Carlos Rodrigo Formigari",
+    "amount": 3199,
+    "description": "✨ Cashback compra Mkplace Pedido #YWQ1814127360",
+    "category": "shop",
+    "orderRef": "YWQ1814127360",
+    "timestamp": "2026-11-18T14:12:47.790Z"
+  },
+  {
+    "id": "tx-quiz-usr_carlos_formigari-habitos-longevidade",
+    "userId": "usr_carlos_formigari",
+    "userName": "Carlos Rodrigo Formigari",
+    "amount": 25,
+    "description": "Desafios Quizzes Diários & Conquistas Recentes (Habitos & Longevidade)",
+    "category": "quiz",
+    "timestamp": "2026-11-20T10:00:00.000Z"
+  },
+  {
+    "id": "tx-promo-mkt-luisa-video-10000",
+    "userId": "user-1793578988883",
+    "userName": "Luisa Ferreira Formigari",
+    "amount": 10000,
+    "description": "Bonificação Promocional Marketing: Produção Audiovisual Shop & Descontos (Luisa Formigari)",
+    "category": "campaign",
+    "timestamp": "2026-11-27T14:47:00.000Z"
+  },
+  {
     "id": "tx-1794668582180-welcome",
     "userId": "user-1794668582179",
     "userName": "Márcio Santos Miranda",
@@ -688,33 +716,7 @@ export const DEFAULT_PRESEEDED_TRANSACTIONS = [
     "category": "shop",
     "timestamp": "2026-11-07T17:37:59.111Z"
   },
-  {
-    "id": "tx-1794056068710-908",
-    "userId": "user-1793578988883",
-    "userName": "Luisa Ferreira Formigari",
-    "amount": 5,
-    "description": "Quiz Diário: Cadastro 100% Completo: Segurança LGPD e +50 netfits Imediatos (Time Netfits)",
-    "category": "feed",
-    "timestamp": "2026-11-07T12:54:28.710Z"
-  },
-  {
-    "id": "tx-1794055590993-243",
-    "userId": "user-1793578988883",
-    "userName": "Luisa Ferreira Formigari",
-    "amount": 5,
-    "description": "Quiz Diário: Hidratação Inteligente: Eletrólitos e o Risco Real da Hiponatremia (Dra. Isabella Formigari)",
-    "category": "feed",
-    "timestamp": "2026-11-07T12:46:30.993Z"
-  },
-  {
-    "id": "tx-1794055125395-8",
-    "userId": "user-1793578988883",
-    "userName": "Luisa Ferreira Formigari",
-    "amount": 5,
-    "description": "Quiz Diário: Consistência sem Burnout: A Ciência da Frequência Sustentável (Time Netfits)",
-    "category": "feed",
-    "timestamp": "2026-11-07T12:38:45.395Z"
-  },
+
   {
     "id": "tx-1794018495670-welcome",
     "userId": "user-1794018495670",

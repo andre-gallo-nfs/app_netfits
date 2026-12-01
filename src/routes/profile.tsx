@@ -470,35 +470,6 @@ function ProfilePage() {
                   {isReferred ? `Indicado por ${activeUser.referredBy}` : "Orgânico"}
                 </span>
               </div>
-
-              {/* Botão / Card de Acesso ao Clube Netfits */}
-              <Link
-                to="/club"
-                className="mt-3 w-full p-3 rounded-2xl border border-purple-200/80 bg-[#F2ECFD] hover:bg-[#eae0fb] flex items-center justify-between text-left transition active:scale-[0.99] cursor-pointer shadow-xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <div className="size-8 rounded-xl bg-[#35106E] text-[#C8F135] grid place-items-center shrink-0 shadow-xs">
-                    <Crown className="size-4" />
-                  </div>
-                  <div>
-                    <span className="text-xs font-black text-[#202127] flex items-center gap-1.5">
-                      {activeUser.isClubMember || activeUser.plan === "club" ? (
-                        <>Membro Ativo do Clube Netfits <span className="size-1.5 rounded-full bg-[#5D7600]" /></>
-                      ) : (
-                        <>Clube Netfits • 250 nfs/mês + 20 nfs por treino</>
-                      )}
-                    </span>
-                    <span className="text-[10px] text-[#5F6270] block mt-0.5">
-                      {activeUser.isClubMember || activeUser.plan === "club"
-                        ? "250 nfs na mensalidade + 20 nfs por treino validado • Telemetria liberada"
-                        : "250 nfs na mensalidade + 20 nfs por treino validado"}
-                    </span>
-                  </div>
-                </div>
-                <span className="text-[11px] font-black text-[#6B2AD9]">
-                  {activeUser.isClubMember || activeUser.plan === "club" ? "Gerenciar ➔" : "Conhecer ➔"}
-                </span>
-              </Link>
             </div>
           </div>
         </div>
@@ -975,18 +946,6 @@ function ProfilePage() {
               />
             </Field>
           )}
-          <div className="pt-2 border-t border-border">
-            <Link
-              to="/club"
-              className="w-full py-2 px-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-xs font-bold text-foreground flex items-center justify-between transition active:scale-98"
-            >
-              <div className="flex items-center gap-2">
-                <Watch className="size-4 text-purple-600" />
-                <span>Conexão & Telemetria de Treinos (+20 nfs no Clube)</span>
-              </div>
-              <span className="text-[10px] text-purple-600 font-black">Ver Clube ➔</span>
-            </Link>
-          </div>
         </Card>
 
         {/* Coaching */}

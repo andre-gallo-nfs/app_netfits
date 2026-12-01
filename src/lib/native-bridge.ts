@@ -142,25 +142,6 @@ export const nativeBridge = {
   },
 
   /**
-   * Executa a checagem de atualizações transparentes em nuvem (Over-The-Air - Capgo / Live Updates).
-   */
-  async checkForLiveUpdates(): Promise<void> {
-    if (!this.isNativePlatform()) return;
-
-    try {
-      const LiveUpdate = (window as any).Capacitor?.Plugins?.CapgoLiveUpdate;
-      if (LiveUpdate) {
-        const res = await LiveUpdate.sync();
-        if (res.isUpdated) {
-          toast.success("Aplicativo atualizado instantaneamente na nuvem!");
-        }
-      }
-    } catch (e) {
-      // Falha silenciosa de Live Update
-    }
-  },
-
-  /**
    * Inicializa a escuta nativa de Universal Links / App Links para iOS e Android
    * garantindo que links clicados no WhatsApp / Safari / Chrome abram o app nativo no cadastro com a indicação preservada.
    */

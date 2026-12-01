@@ -111,23 +111,23 @@ export function runKnowledgeAudit() {
     }
   }
 
-  // 2. Verificação de Integridade das 4 Abas Canônicas (LL-008)
+  // 2. Verificação de Integridade das 4 Abas Canônicas v1.0 (LL-008 — Opção A App Store 100% Gratuito)
   const appShellFile = path.join(rootDir, "src", "components", "AppShell.tsx");
   if (fs.existsSync(appShellFile)) {
     const appShellContent = fs.readFileSync(appShellFile, "utf-8");
     const hasFeed = appShellContent.includes('/feed');
     const hasShop = appShellContent.includes('/market');
-    const hasClub = appShellContent.includes('/club');
     const hasWallet = appShellContent.includes('/wallet');
+    const hasProfile = appShellContent.includes('/profile');
 
-    if (!hasFeed || !hasShop || !hasClub || !hasWallet) {
+    if (!hasFeed || !hasShop || !hasWallet || !hasProfile) {
       violations.push({
         lessonId: "LL-008",
         title: "Arquitetura das 4 Abas Estruturais da Barra Inferior",
         severity: "CRITICAL",
         file: "src/components/AppShell.tsx",
         foundPattern: "Abas estruturais ausentes ou alteradas",
-        rule: "A navegação inferior DEVE conter Feed, Shop, Clube e Carteira."
+        rule: "A navegação inferior DEVE conter Feed, Shop, Carteira e Perfil."
       });
     }
   }

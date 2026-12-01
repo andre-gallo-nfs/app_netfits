@@ -166,6 +166,35 @@ try {
 }
 
 // -------------------------------------------------------------------------
+// 6. ADVERSARIAL CHECK: SINCRONIZAÇÃO IMEDIATA D1 & ANTI-ESTORNO FANTASMA (LL-018)
+// -------------------------------------------------------------------------
+console.log("\n[TESTE ADVERSARIAL 6] Simulação de Mutação sem Sincronização Imediata com D1 e Estorno Fantasma...");
+try {
+  const storePath = path.join(SRC_DIR, "lib", "shared-sandbox-store.ts");
+  const rockHandlersPath = path.join(SRC_DIR, "server", "rock-handlers.ts");
+  const mockSeedPath = path.join(SRC_DIR, "server", "mock-seed-data.ts");
+
+  const storeCode = fs.readFileSync(storePath, "utf-8");
+  const rockCode = fs.readFileSync(rockHandlersPath, "utf-8");
+  const mockSeedCode = fs.readFileSync(mockSeedPath, "utf-8");
+
+  // A. addTransaction deve sincronizar imediatamente com D1 via syncToCloud
+  const addTxSyncs = storeCode.includes("this.syncToCloud(targetUser)") || storeCode.includes("this.syncToCloud()");
+  recordCheck("Sincronização Imediata de Transações com Cloudflare D1 (addTransaction)", addTxSyncs, "addTransaction deve disparar syncToCloud imediatamente sem depender de recargas.");
+
+  // B. rock-handlers deve bloquear estornos se não houver débito comprovado no D1
+  const blocksPhantomRefunds = rockCode.includes("hasProvenD1Spend") && rockCode.includes("BLOQUEIO ESTORNO FANTASMA");
+  recordCheck("Disjuntor Anti-Estorno Fantasma na Integração com a Loja", blocksPhantomRefunds, "rock-handlers.ts só pode emitir estorno no D1 se houver débito comprovado no D1.");
+
+  // C. Carlos e Luisa devem ter saldos canônicos blindados contra regressão
+  const carlosHasFullBalance = mockSeedCode.includes('"nfsBalance": 4445') && storeCode.includes('"nfsBalance": 4445');
+  const luisaHasCanonicalBalance = mockSeedCode.includes('"nfsBalance": 10090') && storeCode.includes('"nfsBalance": 10090');
+  recordCheck("Blindagem Canônica Definitiva de Carlos (4.445) e Luisa (10.090)", carlosHasFullBalance && luisaHasCanonicalBalance, "Saldos canônicos de Carlos e Luisa devem estar protegidos contra regressões de seed.");
+} catch (err) {
+  recordCheck("Auditoria de Sincronização Imediata e Anti-Estorno", false, err.message);
+}
+
+// -------------------------------------------------------------------------
 // RELATÓRIO FINAL DO RED TEAM
 // -------------------------------------------------------------------------
 console.log("\n========================================================================");

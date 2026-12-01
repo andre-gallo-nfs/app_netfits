@@ -70,6 +70,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  // Em modo SPA local empacotado (Capacitor iOS/Android), o index.html local já provê <html>/<head>/<body>
+  if (typeof window !== "undefined" && (window as any).__NETFITS_MOBILE_SPA__) {
+    return <>{children}</>;
+  }
+
   return (
     <html lang="pt-BR" className="overflow-x-hidden max-w-full w-full">
       <head>

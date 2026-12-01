@@ -96,19 +96,11 @@ const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: "faq_6",
-    category: "wearables",
-    categoryLabel: "Dispositivos & Wearables",
-    question: "Como conectar smartwatches e wearables como Garmin, Strava ou Apple Watch?",
+    category: "pontos",
+    categoryLabel: "Pontos & Recompensas",
+    question: "O aplicativo Netfits é 100% gratuito?",
     answer:
-      "No aplicativo Netfits, acesse a aba 'Atividades' (/activities) e clique em 'Conectar Wearable'. O app permite a sincronização com 1 toque das suas métricas de treino (corrida, ciclismo, musculação) para acompanhar seu histórico, zonas de esforço e badges de constância esportiva. (A concessão de pontos por treino é exclusiva para membros do Clube Netfits)."
-  },
-  {
-    id: "faq_7",
-    category: "club",
-    categoryLabel: "Netfits Club",
-    question: "O que é o Netfits Club e quais são suas vantagens?",
-    answer:
-      "O Netfits Club é o clube oficial de benefícios e incentivo ao movimento do ecossistema Netfits. Os membros contam com benefícios exclusivos, aceleração de pontos com smartwatches, descontos em exames de check-up e prioridade em inscrições de corridas de rua e eventos esportivos credenciados."
+      "Sim! Todo o aplicativo Netfits — incluindo o Feed educativo com curadoria da Fibios, os quizzes pedagógicos, a carteira de pontos nfs, a galeria de selos e o acesso ao Netfits Shop — é 100% gratuito, sem nenhuma assinatura ou conteúdo digital bloqueado."
   }
 ];
 
@@ -168,9 +160,7 @@ function FaqPage() {
           { id: "legal", label: "Documentos Legais & LGPD" },
           { id: "pontos", label: "Pontos nfs & FEFO" },
           { id: "shop", label: "Shop & Cashback" },
-          { id: "parceiros", label: "Parceiros Comerciais" },
-          { id: "wearables", label: "Wearables & GPS" },
-          { id: "club", label: "Netfits Club" }
+          { id: "parceiros", label: "Parceiros Comerciais" }
         ].map((tab) => (
           <button
             key={tab.id}

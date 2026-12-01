@@ -263,12 +263,6 @@ export function NetfitAiAssistant() {
                 ✨ O que ganho aqui?
               </button>
               <button
-                onClick={() => handleSend("Quais os benefícios exclusivos do Clube Netfits?")}
-                className="shrink-0 bg-purple-950/40 hover:bg-purple-950/80 border border-purple-500/40 text-purple-300 font-medium rounded-full px-3 py-1.5 transition-colors cursor-pointer"
-              >
-                👑 Clube Netfits (+20 nfs/treino)
-              </button>
-              <button
                 onClick={() => handleSend("Como resgatar meus pontos em compras no Shop?")}
                 className="shrink-0 bg-zinc-800 hover:bg-purple-950/60 border border-zinc-700/60 text-zinc-300 rounded-full px-3 py-1.5 transition-colors cursor-pointer"
               >

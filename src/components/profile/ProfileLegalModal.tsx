@@ -189,22 +189,6 @@ export function ProfileLegalModal({
 
                     <div className="p-2 flex justify-between items-center">
                       <div>
-                        <p className="font-bold text-zinc-200">Compras no Shop (Membro Clube)</p>
-                        <p className="text-[10px] text-zinc-400">+20% de bônus em todas as compras</p>
-                      </div>
-                      <span className="font-extrabold text-purple-400">4,8 nfs / R$ 1,00</span>
-                    </div>
-
-                    <div className="p-2 flex justify-between items-center">
-                      <div>
-                        <p className="font-bold text-zinc-200">Assinatura Clube Netfits</p>
-                        <p className="text-[10px] text-zinc-400">R$ 19,90/mês (crédito mensal garantido)</p>
-                      </div>
-                      <span className="font-extrabold text-purple-400">+250 nfs / mês</span>
-                    </div>
-
-                    <div className="p-2 flex justify-between items-center">
-                      <div>
                         <p className="font-bold text-zinc-200">Bônus de Cadastro (MGM)</p>
                         <p className="text-[10px] text-zinc-400">Ao concluir cadastro com código de convite</p>
                       </div>
@@ -214,7 +198,7 @@ export function ProfileLegalModal({
                     <div className="p-2 flex justify-between items-center">
                       <div>
                         <p className="font-bold text-zinc-200">Bônus de Indicação (Indicador)</p>
-                        <p className="text-[10px] text-zinc-400">Liberado após 1º treino/compra do indicado</p>
+                        <p className="text-[10px] text-zinc-400">Liberado após conclusão do cadastro do indicado</p>
                       </div>
                       <span className="font-extrabold text-lime-400">+50 nfs</span>
                     </div>
@@ -223,8 +207,8 @@ export function ProfileLegalModal({
 
                 <div className="bg-zinc-800/40 p-2.5 rounded-xl border border-zinc-700/50 space-y-1 text-[10px] text-zinc-300">
                   <p><b>• Trava de Margem:</b> Compras que utilizarem 10% ou mais do valor em pontos não acumulam cashback.</p>
-                  <p><b>• Validade FEFO:</b> 24 meses por lote. Expiração suspensa para assinantes ativos do Clube Netfits.</p>
-                  <p><b>• Equivalência:</b> Dinâmica e calculada no momento de cada resgate no checkout do Shop, abatendo até 100% do valor da compra.</p>
+                  <p><b>• Validade dos Pontos:</b> 24 meses por lote (consumo automático dos pontos mais antigos primeiro).</p>
+                  <p><b>• Equivalência:</b> Dinâmica e calculada no momento de cada resgate no checkout do Shop, abatendo até 100% do valor de produtos físicos.</p>
                 </div>
               </div>
             </>

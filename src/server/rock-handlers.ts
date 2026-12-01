@@ -742,7 +742,9 @@ export async function handleRockRoutes(
                   timestamp: requestTimestamp,
                 }).catch((err) => console.warn("[D1 insertTransaction cb-refund]", err));
               }
-              if (alreadyDebitedPoints && !alreadyRefundedPoints && pointsToRestore > 0) {
+              // Trava Anti-Estorno Fantasma (LL-018): Só permite estornar pontos no D1 se houver débito comprovado no D1
+              const hasProvenD1Spend = Boolean(d1SpendTx && Number(d1SpendTx.amount) < 0);
+              if (hasProvenD1Spend && !alreadyRefundedPoints && pointsToRestore > 0) {
                 await d1Service.insertTransaction({
                   id: `tx-mkp-refund-${orderId}`,
                   userId: user.id,
@@ -753,6 +755,8 @@ export async function handleRockRoutes(
                   orderRef: orderId,
                   timestamp: requestTimestamp,
                 }).catch((err) => console.warn("[D1 insertTransaction refund]", err));
+              } else if (!hasProvenD1Spend && pointsToRestore > 0) {
+                console.warn(`[AUDIT EVENT - BLOQUEIO ESTORNO FANTASMA] Tentativa de estorno de ${pointsToRestore} nfs ignorada para Pedido #${orderId}: nenhum débito correspondente foi registrado no D1.`);
               }
               console.info(`[AUDIT EVENT - CANCELAMENTO ROCK] Pedido #${orderId} cancelado. Status: ${incomingStatus}. Estorno de cashback: -${cashbackToRefund} nfs. Pontos devolvidos: +${pointsToRestore} nfs. Usuário: ${user.id}`);
             }

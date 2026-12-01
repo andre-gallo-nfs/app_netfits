@@ -5,11 +5,11 @@ const { execSync } = require('child_process');
 
 async function run() {
   const { realTimeLedgerSentinel } = await import('../src/server/ledger-sentinel.ts');
-  let res = await realTimeLedgerSentinel.runFullAudit(true);
+  let res = await realTimeLedgerSentinel.runFullAudit(true, false);
 
   if (res.discrepanciesCount > 0 && res.selfHealedCount > 0) {
     console.log(`[Ledger Sentinel] 🛡️ Auto-Heal acionado: ${res.selfHealedCount} saldos foram reconciliados automaticamente com o extrato.`);
-    res = await realTimeLedgerSentinel.runFullAudit(false);
+    res = await realTimeLedgerSentinel.runFullAudit(false, false);
   }
 
   console.log(`[Ledger Sentinel] Usuários auditados: ${res.totalUsersAudited}`);

@@ -15,6 +15,7 @@
     "build": "node scripts/validate-routes.cjs && tsc --noEmit && vite build",
     "build:staging": "node scripts/validate-routes.cjs && tsc --noEmit && vite build --mode staging",
     "build:prod": "node scripts/multi-agent-orchestrator.mjs && vite build --mode production",
+    "build:mobile": "node scripts/validate-routes.cjs && vite build --config vite.mobile.config.ts",
     "build:dev": "node scripts/validate-routes.cjs && tsc --noEmit && vite build --mode development",
     "promote:prod": "node scripts/promote-to-production.mjs",
     "db:migrate:staging": "node scripts/migrate-database.mjs --env=staging",
@@ -25,7 +26,7 @@
     "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "cap:sync": "npx cap sync",
+    "cap:sync": "npm run build:mobile && npx cap sync",
     "cap:open:android": "npx cap open android",
     "cap:open:ios": "npx cap open ios",
     "postinstall": "node scripts/patch-ios-spm.cjs"

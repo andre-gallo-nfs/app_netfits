@@ -123,29 +123,6 @@ function ActivitiesPage() {
         </section>
       ) : (
         <>
-          {/* Banner Promocional do Clube Netfits se não for associado */}
-          {!isClubMember && (
-            <section className="px-4">
-              <div className="rounded-2xl bg-[#F2ECFD] border border-purple-200/80 p-3.5 flex items-center justify-between shadow-xs">
-                <div className="flex items-center gap-2.5">
-                  <div className="size-9 rounded-xl bg-[#35106E] text-[#C8F135] grid place-items-center shrink-0 shadow-xs">
-                    <Crown className="size-4" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-black text-[#35106E]">Clube Netfits • 250 nfs/mês + 20 nfs por treino</h3>
-                    <p className="text-[11px] text-[#5F6270]">250 nfs na ativação + 20 nfs por treino validado com relógio.</p>
-                  </div>
-                </div>
-                <Link
-                  to="/club"
-                  className="px-3 py-1.5 rounded-xl bg-[#6B2AD9] hover:bg-[#5821b5] text-white font-black text-xs shrink-0 transition active:scale-95 cursor-pointer shadow-xs"
-                >
-                  Conhecer
-                </Link>
-              </div>
-            </section>
-          )}
-
       {/* Card Destaque: Ritual Diário de Validação de Treino (Caminho 1 Nativo + Caminho 2 Nuvem) */}
       <section className="px-4">
         <WorkoutValidationCard />
@@ -170,7 +147,7 @@ function ActivitiesPage() {
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-zinc-400 text-[10px] font-medium text-right">
-                {params.workoutRewardClubOnly ? "Clube Netfits" : "Em análise"}
+                Registro Ativo
               </span>
             )}
           </div>
@@ -202,7 +179,7 @@ function ActivitiesPage() {
                 {isWorkoutRewardActive ? (
                   <>Complete a meta de 5 treinos na semana e receba um bônus adicional de <b>+{streakBonus} nfs</b>.</>
                 ) : (
-                  <>Constância validada via sensores. <i>(Pontuação por treino exclusiva para membros do Clube Netfits · Pendente de aprovação da diretoria).</i></>
+                  <>Constância esportiva acompanhada e registrada no seu histórico de saúde Netfits.</>
                 )}
               </p>
             </div>

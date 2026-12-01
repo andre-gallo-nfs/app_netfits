@@ -1,19 +1,17 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, ShoppingBag, Activity, Wallet, Award, Building2, Lock } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Home, ShoppingBag, Wallet, Award, Lock, User } from "lucide-react";
 import type { ReactNode } from "react";
 import netfitsDarkLogo from "@/assets/netfits-logo-dark.png";
-import profileAvatar from "@/assets/profile-avatar.jpg";
 import { useWallet } from "@/lib/wallet-store";
 import { useBadges, badgesStore } from "@/lib/badges-store";
 import { NetfitAiAssistant } from "./NetfitAiAssistant";
 import { shopSelectionStore } from "@/lib/shop-selection-store";
-import { Crown } from "lucide-react";
 
 const tabs = [
   { to: "/feed", label: "Feed", icon: Home },
   { to: "/market", label: "Shop", icon: ShoppingBag },
-  { to: "/club", label: "Clube", icon: Crown },
   { to: "/wallet", label: "Carteira", icon: Wallet },
+  { to: "/profile", label: "Perfil", icon: User },
 ] as const;
 
 import { useEffect } from "react";
@@ -24,7 +22,18 @@ import { useAppLock, appLockStore } from "@/lib/app-lock-store";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const navigate = useNavigate();
   const isUnlocked = useAppLock();
+  const hasSession = sharedSandboxStore.hasActiveSession();
+  const isNativeOrMobileSpa =
+    nativeBridge.isNativePlatform() ||
+    (typeof window !== "undefined" && (window as any).__NETFITS_MOBILE_SPA__ === true);
+
+  useEffect(() => {
+    if (!hasSession && isNativeOrMobileSpa && path !== "/auth") {
+      navigate({ to: "/auth", replace: true });
+    }
+  }, [hasSession, isNativeOrMobileSpa, path, navigate]);
 
   useEffect(() => {
     // Gestão de Service Worker e Caches:
@@ -66,21 +75,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     // Inicializar status bar nativa do celular (evita sobreposição)
     nativeBridge.initNativeStatusBar();
-    // Checagem de atualizações transparentes em nuvem (Over-The-Air)
-    nativeBridge.checkForLiveUpdates();
-
-    // Consulta passiva de treinos pendentes para acender badge no Clube
-    const user = sharedSandboxStore.getActiveUser();
-    if (user?.id) {
-      fetch(`/api/garmin/pending-workouts?userId=${encodeURIComponent(user.id)}`)
-        .then((r) => r.json())
-        .then((data) => {
-          if (Array.isArray(data?.workouts) && typeof window !== "undefined") {
-            localStorage.setItem("netfits_pending_workouts_count", String(data.workouts.length));
-          }
-        })
-        .catch(() => {});
-    }
   }, []);
 
   const isPublicRoute =
@@ -100,13 +94,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   // 2. Se o dispositivo NÃO possui conta autenticada (primeiro acesso de novos usuários):
-  // no app nativo, redireciona diretamente para a tela de boas-vindas/cadastro (/auth)
-  const hasSession = sharedSandboxStore.hasActiveSession();
-  if (!hasSession && nativeBridge.isNativePlatform()) {
-    if (typeof window !== "undefined" && path !== "/auth") {
-      window.location.replace("/auth");
-      return null;
-    }
+  // no app nativo, aguarda o redirecionamento cliente para a tela de cadastro/login (/auth)
+  if (!hasSession && isNativeOrMobileSpa) {
+    return null;
   }
 
   // 3. Se o dispositivo JÁ possui conta autenticada e o app estiver bloqueado:
@@ -134,9 +124,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           {tabs.map((t) => {
             const active = path === t.to;
             const Icon = t.icon;
-            const pendingCount = typeof window !== "undefined"
-              ? Number(localStorage.getItem("netfits_pending_workouts_count") || "0")
-              : 0;
 
             return (
               <Link
@@ -156,12 +143,6 @@ export function AppShell({ children }: { children: ReactNode }) {
               >
                 <div className="relative">
                   <Icon className="size-5 shrink-0" strokeWidth={active ? 2.5 : 2} aria-hidden="true" />
-                  {t.to === "/club" && pendingCount > 0 && (
-                    <span
-                      title="Treino pendente de validação"
-                      className="absolute -top-1 -right-1.5 size-2.5 bg-[#C8F135] ring-2 ring-white rounded-full animate-pulse shadow-xs"
-                    />
-                  )}
                 </div>
                 <span className="text-[10px] font-medium leading-none">{t.label}</span>
               </Link>

@@ -20,39 +20,33 @@ describe("TokenOptimizer Compliance & Business Rules (Carlos Formigari Directive
     params: DEFAULT_OPERATIONAL_PARAMS,
   };
 
-  it("1. 'O que ganho aqui?' deve distinguir Atleta Free vs Clube Netfits sem cotação em reais", () => {
+  it("1. 'O que ganho aqui?' deve explicar o ecossistema 100% gratuito v1.0 sem cotação em reais ou assinatura paga", () => {
     const res = tokenOptimizer.evaluateQuery("O que ganho aqui?", dummyContext);
     expect(res.handled).toBe(true);
 
-    // Deve conter divisão clara entre Cadastro Gratuito e Clube Netfits
-    expect(res.text).toContain("No Cadastro Gratuito (Atleta Free):");
-    expect(res.text).toContain("No Clube Netfits (Assinatura de R$ 19,90/mês");
-
-    // Deve conter benefícios do plano gratuito
+    // Deve apresentar os benefícios 100% gratuitos da v1.0
+    expect(res.text).toContain("100% gratuito");
     expect(res.text).toContain("+50 nfs");
     expect(res.text).toContain("Quizzes pedagógicos");
     expect(res.text).toContain("4 nfs por R$ 1,00 gasto");
 
-    // Deve conter benefícios exclusivos do Clube Netfits
-    expect(res.text).toContain("250 nfs garantidos todo mês");
-    expect(res.text).toContain("+20 nfs por treino validado");
-    expect(res.text).toContain("4,8 nfs por R$ 1,00 gasto");
-
-    // PROIBIDO: NUNCA citar R$ 0,01 ou 100 nfs = R$ 1,00 ou saldo em R$
+    // PROIBIDO na v1.0 (Opção A App Store): NUNCA citar assinatura paga ou cotação fixa em reais
+    expect(res.text).not.toContain("R$ 19,90");
     expect(res.text).not.toContain("R$ 0,01");
     expect(res.text).not.toContain("100 nfs = R$ 1,00");
     expect(res.text).not.toContain("100 nfs equivalem a R$ 1,00");
     expect(res.text).not.toContain("R$ 11,96");
   });
 
-  it("2. Consulta sobre treinos e wearables deve reforçar exclusividade do Clube Netfits", () => {
+  it("2. Consulta sobre treinos deve orientar gratuitamente para Feed educativo, Quizzes e Shop sem mencionar assinatura paga", () => {
     const res = tokenOptimizer.evaluateQuery("Quantos pontos ganho por treino com meu Garmin?", dummyContext);
     expect(res.handled).toBe(true);
-    expect(res.text).toContain("exclusivo para assinantes do Clube Netfits");
-    expect(res.text).toContain("+20 nfs por treino validado");
-    expect(res.route).toBe("/club");
+    expect(res.text).toContain("Quizzes pedagógicos no Feed");
+    expect(res.text).toContain("4 nfs por R$ 1,00 gasto");
+    expect(res.route).toBe("/feed");
 
-    // Nenhuma paridade fixa
+    // Nenhuma assinatura paga nem paridade fixa
+    expect(res.text).not.toContain("R$ 19,90");
     expect(res.text).not.toContain("R$ 0,01");
     expect(res.text).not.toContain("100 nfs = R$ 1,00");
   });
@@ -67,23 +61,23 @@ describe("TokenOptimizer Compliance & Business Rules (Carlos Formigari Directive
     expect(res.text).not.toContain("+10 nfs por leitura de post");
   });
 
-  it("4. Consulta sobre Clube Netfits deve listar os 4 pilares oficiais", () => {
+  it("4. Consulta sobre planos/assinatura deve confirmar gratuidade total da v1.0 sem cobrança mensal", () => {
     const res = tokenOptimizer.evaluateQuery("Quais os benefícios do Clube Netfits?", dummyContext);
     expect(res.handled).toBe(true);
-    expect(res.text).toContain("250 nfs garantidos todo mês");
-    expect(res.text).toContain("+20 nfs por treino");
-    expect(res.text).toContain("4,8 nfs por R$ 1,00 gasto");
-    expect(res.text).toContain("comissão em pontos");
-    expect(res.route).toBe("/club");
+    expect(res.text).toContain("100% gratuito");
+    expect(res.text).toContain("sem nenhuma assinatura ou cobrança mensal");
+    expect(res.text).not.toContain("R$ 19,90");
+    expect(res.route).toBe("/feed");
   });
 
-  it("5. Fallback para perguntas não mapeadas não deve conter saldo em R$ nem 100 nfs = R$ 1,00", () => {
+  it("5. Fallback para perguntas não mapeadas não deve conter saldo em R$, cotação fixa nem assinatura paga", () => {
     const res = tokenOptimizer.evaluateQuery("Pergunta aleatória sobre o futuro da longevidade", dummyContext);
     expect(res.handled).toBe(false);
     expect(res.text).toContain("1.196 nfs");
-    expect(res.text).toContain("Clube Netfits");
+    expect(res.text).toContain("100% gratuito");
 
-    // Verifica remoção de conversão em dinheiro
+    // Verifica remoção de conversão em dinheiro e assinatura paga
+    expect(res.text).not.toContain("R$ 19,90");
     expect(res.text).not.toContain("R$ 11,96");
     expect(res.text).not.toContain("100 nfs equivalem a R$ 1,00");
     expect(res.text).not.toContain("lendo artigos no Feed (+10 nfs)");
