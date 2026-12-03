@@ -111,7 +111,7 @@ export default {
     if (stravaRes) return stravaRes;
 
     // 9. ROOK Connect Wearable Aggregator Routes (/api/rook/*, /api/webhooks/rook)
-    const rookRes = await handleRookRoutes(req, url, corsHeaders);
+    const rookRes = await handleRookRoutes(req, url, corsHeaders, env);
     if (rookRes) return rookRes;
 
     // 10. AI Feed Content Moderation Routes (/api/feed/moderate)

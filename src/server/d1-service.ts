@@ -318,8 +318,15 @@ export class D1Service {
       const pointsToAward = workout.pointsToAward || 20;
 
       // Execução transacional atômica por partidas dobradas (LL-013)
-      const txId = `tx_garmin_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-      const desc = `Treino Garmin Validado no Clube: ${workout.sport} (+${pointsToAward} nfs)`;
+      const isRookWorkout =
+        String(workoutId).startsWith("rook_") ||
+        String(workout.device || "").toLowerCase().includes("rook") ||
+        String(workout.device || "").toLowerCase().includes("samsung") ||
+        String(workout.device || "").toLowerCase().includes("apple") ||
+        String(workout.device || "").toLowerCase().includes("health connect");
+      const txId = `${isRookWorkout ? "tx_rook" : "tx_garmin"}_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+      const deviceLabel = workout.device || (isRookWorkout ? "ROOK Connect" : "Garmin Connect");
+      const desc = `Treino Validado no Clube (${deviceLabel}): ${workout.sport} (+${pointsToAward} nfs)`;
 
       await this.db.batch([
         // 1. Marca treino como CLAIMED
@@ -803,6 +810,201 @@ export class D1Service {
       }
     }
     return { success: true };
+  }
+
+  /**
+   * Garante a existência da tabela rook_webhook_events no D1 (operação idempotente e aditiva)
+   */
+  public async ensureRookEventsTable(): Promise<boolean> {
+    if (!this.isAvailable()) return false;
+    try {
+      await this.db
+        .prepare(
+          `CREATE TABLE IF NOT EXISTS rook_webhook_events (
+            id TEXT PRIMARY KEY,
+            receivedAt TEXT NOT NULL,
+            rookUserId TEXT,
+            resolvedUserId TEXT,
+            clientUuid TEXT,
+            dataStructure TEXT NOT NULL,
+            pillar TEXT NOT NULL,
+            dataSource TEXT,
+            documentVersion TEXT,
+            isTest INTEGER NOT NULL DEFAULT 0,
+            hmacStatus TEXT NOT NULL DEFAULT 'missing',
+            summaryJson TEXT,
+            rawPayload TEXT NOT NULL
+          )`
+        )
+        .run();
+      return true;
+    } catch (err) {
+      console.warn("[D1Service.ensureRookEventsTable] Erro:", err);
+      return false;
+    }
+  }
+
+  /**
+   * Persiste todo webhook recebido da ROOK no D1 para auditoria e validação de telemetria
+   */
+  public async insertRookWebhookEvent(event: {
+    id: string;
+    receivedAt?: string;
+    rookUserId?: string | null;
+    resolvedUserId?: string | null;
+    clientUuid?: string | null;
+    dataStructure: string;
+    pillar: string;
+    dataSource?: string | null;
+    documentVersion?: string | null;
+    isTest?: boolean;
+    hmacStatus: string;
+    summary?: any;
+    rawPayload: string;
+  }): Promise<boolean> {
+    if (!this.isAvailable()) return false;
+    try {
+      await this.ensureRookEventsTable();
+      const receivedAt = event.receivedAt || new Date().toISOString();
+      const summaryJson = event.summary ? JSON.stringify(event.summary) : null;
+      await this.db
+        .prepare(
+          `INSERT OR IGNORE INTO rook_webhook_events (
+            id, receivedAt, rookUserId, resolvedUserId, clientUuid,
+            dataStructure, pillar, dataSource, documentVersion,
+            isTest, hmacStatus, summaryJson, rawPayload
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(
+          event.id,
+          receivedAt,
+          event.rookUserId || null,
+          event.resolvedUserId || null,
+          event.clientUuid || null,
+          event.dataStructure || "unknown",
+          event.pillar || "unknown",
+          event.dataSource || null,
+          event.documentVersion || null,
+          event.isTest ? 1 : 0,
+          event.hmacStatus || "missing",
+          summaryJson,
+          event.rawPayload
+        )
+        .run();
+      return true;
+    } catch (err) {
+      console.warn("[D1Service.insertRookWebhookEvent] Erro:", err);
+      return false;
+    }
+  }
+
+  /**
+   * Lista eventos de webhook recebidos da ROOK no D1 (mais recentes primeiro)
+   */
+  public async getRookWebhookEvents(options?: {
+    limit?: number;
+    userId?: string | null;
+    pillar?: string | null;
+    includeTests?: boolean;
+  }): Promise<any[]> {
+    if (!this.isAvailable()) return [];
+    try {
+      await this.ensureRookEventsTable();
+      const limit = Math.min(Math.max(Number(options?.limit || 30), 1), 200);
+      const clauses: string[] = [];
+      const binds: any[] = [];
+
+      if (options?.userId) {
+        clauses.push("(rookUserId = ? OR resolvedUserId = ?)");
+        binds.push(options.userId, options.userId);
+      }
+      if (options?.pillar) {
+        clauses.push("pillar = ?");
+        binds.push(options.pillar);
+      }
+      if (options?.includeTests === false) {
+        clauses.push("isTest = 0");
+      }
+
+      const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
+      const query = `SELECT * FROM rook_webhook_events ${whereSql} ORDER BY receivedAt DESC LIMIT ?`;
+      binds.push(limit);
+
+      const res = await this.db.prepare(query).bind(...binds).all();
+      return res?.results || [];
+    } catch (err) {
+      console.warn("[D1Service.getRookWebhookEvents] Erro:", err);
+      return [];
+    }
+  }
+
+  /**
+   * Atualiza de forma segura apenas chaves específicas no JSON metadata de um usuário no D1
+   * sem jamais alterar saldo, categoria institucional ou dados cadastrais (LL-012 / LL-017)
+   */
+  public async mergeUserMetadata(userId: string, patch: Record<string, any>): Promise<boolean> {
+    if (!this.isAvailable() || !userId) return false;
+    try {
+      const row = await this.db
+        .prepare("SELECT metadata FROM users WHERE id = ? LIMIT 1")
+        .bind(userId)
+        .first();
+      if (!row) return false;
+
+      let existingMeta: Record<string, any> = {};
+      if (row.metadata) {
+        try {
+          existingMeta = typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata;
+        } catch {}
+      }
+
+      const merged = { ...existingMeta, ...patch };
+      const now = new Date().toISOString();
+      await this.db
+        .prepare("UPDATE users SET metadata = ?, updatedAt = ? WHERE id = ?")
+        .bind(JSON.stringify(merged), now, userId)
+        .run();
+      return true;
+    } catch (err) {
+      console.warn("[D1Service.mergeUserMetadata] Erro:", err);
+      return false;
+    }
+  }
+
+  /**
+   * Estatísticas consolidadas de eventos ROOK gravados no D1
+   */
+  public async getRookWebhookStats(): Promise<{
+    totalEvents: number;
+    realEvents: number;
+    testEvents: number;
+    lastReceivedAt: string | null;
+  }> {
+    if (!this.isAvailable()) {
+      return { totalEvents: 0, realEvents: 0, testEvents: 0, lastReceivedAt: null };
+    }
+    try {
+      await this.ensureRookEventsTable();
+      const row = await this.db
+        .prepare(
+          `SELECT
+            COUNT(*) as totalEvents,
+            SUM(CASE WHEN isTest = 0 THEN 1 ELSE 0 END) as realEvents,
+            SUM(CASE WHEN isTest = 1 THEN 1 ELSE 0 END) as testEvents,
+            MAX(receivedAt) as lastReceivedAt
+           FROM rook_webhook_events`
+        )
+        .first();
+      return {
+        totalEvents: Number(row?.totalEvents || 0),
+        realEvents: Number(row?.realEvents || 0),
+        testEvents: Number(row?.testEvents || 0),
+        lastReceivedAt: row?.lastReceivedAt || null,
+      };
+    } catch (err) {
+      console.warn("[D1Service.getRookWebhookStats] Erro:", err);
+      return { totalEvents: 0, realEvents: 0, testEvents: 0, lastReceivedAt: null };
+    }
   }
 }
 
