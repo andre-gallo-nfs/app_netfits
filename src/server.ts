@@ -6,6 +6,7 @@ import { serverState } from "./server/server-state.ts";
 import { handleRockRoutes } from "./server/rock-handlers.ts";
 import { handleSyncRoutes } from "./server/sync-handlers.ts";
 import { handleEmailRoutes } from "./server/email-handlers.ts";
+import { setRuntimeResendApiKey } from "./lib/emails/email-service.ts";
 import {
   handleFinopsRoutes,
   type ColdTierStatus,
@@ -38,9 +39,15 @@ const handler = createStartHandler(defaultStreamHandler);
 
 export default {
   async fetch(req: Request, env?: any, ctx?: any): Promise<Response> {
-    // Injeção de dependência do Cloudflare D1
-    if (env && env.DB) {
-      serverState.db = env.DB;
+    // Injeção de dependência do Cloudflare D1 e Secrets em runtime
+    if (env) {
+      (globalThis as any).__env__ = env;
+      if (env.DB) {
+        serverState.db = env.DB;
+      }
+      if (env.RESEND_API_KEY) {
+        setRuntimeResendApiKey(env.RESEND_API_KEY);
+      }
     }
 
     const url = new URL(req.url);

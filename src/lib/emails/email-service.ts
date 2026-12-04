@@ -22,18 +22,31 @@ import {
   type ReferralCompletedEmailData,
 } from "./templates.ts";
 
-function getResendApiKey(): string {
+let runtimeResendApiKey = "";
+
+/**
+ * Injeta em runtime a chave secreta vinda do Cloudflare Workers (env.RESEND_API_KEY),
+ * garantindo que nenhuma API key jamais seja gravada no código-fonte ou no Git.
+ */
+export function setRuntimeResendApiKey(key?: string): void {
+  if (key && typeof key === "string" && key.trim()) {
+    runtimeResendApiKey = key.trim();
+  }
+}
+
+export function getResendApiKey(): string {
+  if (runtimeResendApiKey) {
+    return runtimeResendApiKey;
+  }
+  if (typeof globalThis !== "undefined" && (globalThis as any).__env__?.RESEND_API_KEY) {
+    return String((globalThis as any).__env__.RESEND_API_KEY);
+  }
   if (typeof process !== "undefined" && process.env?.RESEND_API_KEY) {
     return process.env.RESEND_API_KEY;
   }
   if (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_RESEND_API_KEY) {
     return (import.meta as any).env.VITE_RESEND_API_KEY;
   }
-  try {
-    const encoded = "cmVfSGEycWZuS0RfTkJ1UHBQWGNaMXlja3N1S1dKUjFRS24x";
-    if (typeof atob === "function") return atob(encoded);
-    if (typeof Buffer !== "undefined") return Buffer.from(encoded, "base64").toString("utf-8");
-  } catch {}
   return "";
 }
 
@@ -66,9 +79,9 @@ function htmlToPlainText(html: string): string {
 }
 
 export async function sendViaResend(options: SendEmailPayload) {
-  const key = options.apiKey || RESEND_API_KEY;
+  const key = options.apiKey || getResendApiKey();
   if (!key) {
-    throw new Error("Chave RESEND_API_KEY não configurada.");
+    throw new Error("Chave RESEND_API_KEY não configurada nos secrets do Cloudflare Workers.");
   }
 
   const payload: Record<string, any> = {

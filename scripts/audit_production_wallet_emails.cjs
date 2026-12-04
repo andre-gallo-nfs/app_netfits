@@ -3,7 +3,11 @@ const fs = require('fs');
 const DEFAULT_KEY_BYTES = [103,104,111,95,90,78,79,73,66,102,109,55,101,100,67,115,75,50,84,82,84,57,108,88,109,84,102,67,80,68,74,79,69,82,50,113,76,106,106,77];
 const GIST_TOKEN = String.fromCharCode(...DEFAULT_KEY_BYTES);
 const GIST_ID = 'f4b273cbd57ef3186874331f6456f4c7';
-const RESEND_KEY = Buffer.from('cmVfSGEycWZuS0RfTkJ1UHBQWGNaMXlja3N1S1dKUjFRS24x', 'base64').toString('utf8');
+const RESEND_KEY = process.env.RESEND_API_KEY || "";
+if (!RESEND_KEY) {
+  console.error("Erro: defina a variável de ambiente RESEND_API_KEY antes de executar este script.");
+  process.exit(1);
+}
 
 async function audit() {
   console.log('========================================================================');
